@@ -5,5 +5,25 @@ backup:
       endpoint: objects.lpg.cloudscale.ch
       bucket: 8c0270f9060e036e2bf2bb328040f21e
 openwebui:
+  extraEnvVars:
+    - name: REDIS_CLUSTER
+      value: "true"
   ingress:
+    annotations:
+      ingress.cilium.io/request-timeout: "0"
     host: "test-openwebui.apps.c-managed-talos-lab-rma-0.vshnmanaged.net"
+  persistence:
+    s3:
+      endpointUrl: https://objects.rma.cloudscale.ch
+      bucket: openwebui-files-test
+  replicaCount: 2
+  websocket:
+    enabled: true
+    existingSecret: test-redis-secret-428f61a2
+    existingSecretKey: REDIS_URL
+    redis:
+      enabled: false
+redis:
+  enabled: true
+  service:
+    replicas: 3

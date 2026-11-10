@@ -27,15 +27,22 @@ openwebui:
   openaiApiKeysExistingSecret: openwebui-pipeline-secrets
   openaiApiKeysExistingSecretKey: OPENAI_API_KEYS
   extraEnvVars:
-    - name: DATABASE_URL
-      valueFrom:
-        secretKeyRef:
-          name: openwebui-pipeline-secrets
-          key: DATABASE_URL
     - name: ENABLE_OAUTH_GROUP_CREATION
       value: "True"
     - name: DEFAULT_USER_ROLE
       value: "user"
+  extraEnvFrom:
+    - configMapRef:
+        name: openwebui-vars
+    - secretRef:
+        name: openwebui-pipeline-secrets
+  persistence:
+    provider: s3
+    s3:
+      accessKeyExistingSecret: openwebui-pipeline-secrets
+      accessKeyExistingAccessKey: FILES_ACCESS_KEY
+      secretKeyExistingSecret: openwebui-pipeline-secrets
+      secretKeyExistingSecretKey: FILES_SECRET_KEY
   pipelines:
     enabled: false
   ollama:
@@ -61,3 +68,9 @@ openwebui:
       clientIdExistingSecretKey: SSO_CLIENT_ID
       providerUrl: https://id.vshn.net/auth/realms/vshn-realm/.well-known/openid-configuration
       providerName: "VSHN IDP"
+redis:
+  enabled: false
+  service:
+    plan: standard-1
+    replicas: 1
+    storage: 1Gi
