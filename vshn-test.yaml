@@ -5,5 +5,20 @@ backup:
       endpoint: objects.lpg.cloudscale.ch
       bucket: 8c0270f9060e036e2bf2bb328040f21e
 openwebui:
+  extraEnvVars:
+    - name: REDIS_URL
+      valueFrom:
+        secretKeyRef:
+          name: test-redis-428f61a2
+          key: REDIS_URL
   ingress:
     host: "test-openwebui.apps.c-managed-talos-lab-rma-0.vshnmanaged.net"
+  persistence:
+    s3:
+      endpointUrl: https://objects.rma.cloudscale.ch
+      bucket: openwebui-files-test
+  replicaCount: 2
+redis:
+  enabled: true
+  service:
+    replicas: 3
