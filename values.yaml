@@ -74,3 +74,25 @@ redis:
     plan: standard-1
     replicas: 1
     storage: 1Gi
+
+# Override probe configurations for OpenWebUI subchart
+openwebui:
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+    failureThreshold: 1
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /health/db
+      port: http
+    failureThreshold: 1
+    periodSeconds: 10
+  startupProbe:
+    httpGet:
+      path: /health
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 5
+    failureThreshold: 20

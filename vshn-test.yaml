@@ -20,6 +20,25 @@ openwebui:
       endpointUrl: https://objects.rma.cloudscale.ch
       bucket: openwebui-files-test
   replicaCount: 2
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+    failureThreshold: 1
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /health/db
+      port: http
+    failureThreshold: 1
+    periodSeconds: 10
+  startupProbe:
+    httpGet:
+      path: /health
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 5
+    failureThreshold: 20
 redis:
   enabled: true
   service:
