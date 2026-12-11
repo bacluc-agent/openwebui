@@ -308,10 +308,12 @@ spec:
 
 ```bash
 kubectl apply -n k8up-test -f restore.yaml
-kubectl -n k8up-test wait --for=condition=complete job -l k8up.io/job-type=restore --timeout=10m
+kubectl -n k8up-test wait --for=condition=complete job -l k8up.io/type=restore --timeout=10m
 ```
 
-The restore job unpacks the restic snapshot into the claim. Copy the recovered
+The restore Job is created a few seconds after the Restore CR is applied — if the
+wait errors with `no matching resources found`, retry ~10s later. The restore job
+unpacks the restic snapshot into the claim. Copy the recovered
 archive content back to the `restore` bucket with an rclone pod (same S3 config as
 the PreBackupPod, via `RCLONE_CONFIG_S3_*` env). Inside the pod use the named
 `s3:` connection — an on-the-fly `:s3:` backend ignores the pod's
