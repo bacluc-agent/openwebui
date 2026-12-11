@@ -1,0 +1,51 @@
+{{- if .Values.backup.enabled }}
+{{- $s3 := .Values.openwebui.persistence.s3 }}
+{{- $missing := list }}
+{{- range $key, $val := dict "endpointUrl" $s3.endpointUrl "bucket" $s3.bucket }}
+{{- if empty $val }}
+{{- $missing = append $missing $key }}
+{{- end }}
+{{- end }}
+{{- if $missing }}
+{{- fail (printf "backup.enabled is true but %s must be set under .Values.openwebui.persistence.s3 for the pre-backup pod" (join ", " $missing)) }}
+{{- end }}
+apiVersion: k8up.io/v1
+kind: PreBackupPod
+metadata:
+  name: {{ .Release.Name }}-prebackup
+  labels:
+    app.kubernetes.io/name: {{ .Release.Name }}-prebackup
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  backupCommand: sh -c 'exec rclone archive create --format tar -q s3:$S3_BUCKET'
+  fileExtension: .tar
+  pod:
+    spec:
+      containers:
+        - name: prebackup
+          image: {{ .Values.backup.preBackup.image | quote }}
+          command:
+            - sleep
+            - infinity
+          env:
+            - name: S3_BUCKET
+              value: {{ $s3.bucket | quote }}
+            - name: RCLONE_CONFIG_S3_TYPE
+              value: s3
+            - name: RCLONE_CONFIG_S3_PROVIDER
+              value: Other
+            - name: RCLONE_CONFIG_S3_ENDPOINT
+              value: {{ $s3.endpointUrl | quote }}
+            - name: RCLONE_CONFIG_S3_FORCE_PATH_STYLE
+              value: "true"
+            - name: RCLONE_CONFIG_S3_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $s3.accessKeyExistingSecret }}
+                  key: {{ $s3.accessKeyExistingAccessKey }}
+            - name: RCLONE_CONFIG_S3_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $s3.secretKeyExistingSecret }}
+                  key: {{ $s3.secretKeyExistingSecretKey }}
+{{- end }}

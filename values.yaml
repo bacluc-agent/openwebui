@@ -18,6 +18,8 @@ backup:
       keepLast: 7
       keepDaily: 14
   podOptions: {}
+  preBackup:
+    image: rclone/rclone:1.76.1
 openwebui:
   enableOpenaiApi: true
   openaiApiKey: ""
