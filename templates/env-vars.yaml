@@ -7,3 +7,6 @@ metadata:
     app.kubernetes.io/instance: {{ .Release.Name }}
 data:
   DATABASE_TYPE: "postgresql"
+  REDIS_RETRY_ON_TIMEOUT: "true"
+  REDIS_SOCKET_CONNECT_TIMEOUT: "5"
+  REDIS_SOCKET_KEEPALIVE: "true"

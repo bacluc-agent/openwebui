@@ -12,6 +12,7 @@
 | APPFLOW_DATABASE_USER     | Secret | Database user                                                                                                                    |
 | APPFLOW_FILES_ACCESS_KEY  | Secret | S3 access key ID used by Open WebUI to store files in the configured object-storage bucket (passed through as FILES_ACCESS_KEY). |
 | APPFLOW_FILES_SECRET_KEY  | Secret | S3 secret access key matching the access key ID, used by Open WebUI to authenticate to the file-storage bucket.                  |
+| APPFLOW_FILES_SECRET_KEY  | Secret | S3 secret access key matching the access key ID, used by Open WebUI to authenticate to the file-storage bucket.                  |
 
 ## Configuration
 
