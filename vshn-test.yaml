@@ -13,8 +13,6 @@ openwebui:
           key: REDIS_URL
     - name: WEBSOCKET_MANAGER
       value: redis
-    - name: REDIS_CLUSTER
-      value: "true"
   ingress:
     host: "test-openwebui.apps.c-managed-talos-lab-rma-0.vshnmanaged.net"
   persistence:
@@ -25,4 +23,4 @@ openwebui:
 redis:
   enabled: true
   service:
-    replicas: 3
+    replicas: 1
