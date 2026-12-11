@@ -68,6 +68,26 @@ openwebui:
       clientIdExistingSecretKey: SSO_CLIENT_ID
       providerUrl: https://id.vshn.net/auth/realms/vshn-realm/.well-known/openid-configuration
       providerName: "VSHN IDP"
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+    failureThreshold: 3
+    periodSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /health/db
+      port: http
+    failureThreshold: 3
+    periodSeconds: 10
+  startupProbe:
+    httpGet:
+      path: /health
+      port: http
+    initialDelaySeconds: 30
+    periodSeconds: 5
+    failureThreshold: 20
+
 redis:
   enabled: false
   service:
