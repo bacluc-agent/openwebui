@@ -19,6 +19,11 @@ backup:
       keepDaily: 14
   podOptions: {}
 
+podDisruptionBudget:
+  enabled: false
+  # Use maxUnavailable (not minAvailable) so a single-replica deployment is not blocked.
+  maxUnavailable: 1
+
 openwebui:
   enableOpenaiApi: true
   openaiApiKey: ""
@@ -45,6 +50,15 @@ openwebui:
     enabled: false
   serviceAccount:
     enable: false
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/component: openwebui
   ingress:
     enabled: true
     annotations:
