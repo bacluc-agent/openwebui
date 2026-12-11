@@ -21,7 +21,6 @@ backup:
 
 podDisruptionBudget:
   enabled: false
-  # Use maxUnavailable (not minAvailable) so a single-replica deployment is not blocked.
   maxUnavailable: 1
 
 openwebui:
