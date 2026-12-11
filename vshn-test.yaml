@@ -7,7 +7,7 @@ backup:
 openwebui:
   extraEnvVars:
     - name: REDIS_CLUSTER
-      value: "true"
+      value: "false"
   ingress:
     annotations:
       ingress.cilium.io/request-timeout: "0"
@@ -26,4 +26,4 @@ openwebui:
 redis:
   enabled: true
   service:
-    replicas: 3
+    replicas: 1
