@@ -23,4 +23,4 @@ openwebui:
 redis:
   enabled: true
   service:
-    replicas: 3
+    replicas: 1
