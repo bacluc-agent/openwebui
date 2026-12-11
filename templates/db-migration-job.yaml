@@ -1,0 +1,89 @@
+{{- $env := default dict .Values.env }}
+{{- $databaseUrl := $env.DATABASE_URL | default "" }}
+{{- $databaseKeys := list "DATABASE_HOST" "DATABASE_PORT" "DATABASE_NAME" "DATABASE_USER" "DATABASE_PASSWORD" }}
+{{- if not $databaseUrl }}
+  {{- $missing := list }}
+  {{- range $databaseKeys }}
+    {{- if not (index $env .) }}
+      {{- $missing = append $missing . }}
+    {{- end }}
+  {{- end }}
+  {{- if $missing }}
+    {{- fail (printf "database migration requires DATABASE_URL or all of %s; missing %s" (join ", " $databaseKeys) (join ", " $missing)) }}
+  {{- end }}
+{{- end }}
+{{- $secretKey := required "database migration requires WEBUI_SECRET_KEY" $env.WEBUI_SECRET_KEY }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ printf "%s-openwebui-db-migration" .Release.Name | trunc 63 | trimSuffix "-" }}
+  labels:
+    app.kubernetes.io/name: openwebui-db-migration
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: db-migration
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+    helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 6
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: openwebui-db-migration
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: db-migration
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      {{- with .Values.openwebui.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: migrate
+          image: "{{ .Values.openwebui.image.repository }}:{{ include "open-webui.tag" (dict "Values" .Values.openwebui "Chart" .Subcharts.openwebui.Chart) }}"
+          imagePullPolicy: {{ .Values.openwebui.image.pullPolicy | default "IfNotPresent" }}
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              cd /app/backend
+              python -c "from open_webui.config import run_migrations; run_migrations()"
+          env:
+            - name: DATABASE_TYPE
+              value: postgresql
+            {{- if $databaseUrl }}
+            - name: DATABASE_URL
+              value: {{ $databaseUrl | quote }}
+            {{- else }}
+            {{- range $databaseKeys }}
+            - name: {{ . }}
+              value: {{ index $env . | quote }}
+            {{- end }}
+            {{- end }}
+            - name: WEBUI_SECRET_KEY
+              value: {{ $secretKey | quote }}
+            - name: ENABLE_DB_MIGRATIONS
+              value: "false"
+            - name: PGCONNECT_TIMEOUT
+              value: "5"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi

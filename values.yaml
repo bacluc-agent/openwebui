@@ -31,6 +31,8 @@ openwebui:
       value: "True"
     - name: DEFAULT_USER_ROLE
       value: "user"
+    - name: ENABLE_DB_MIGRATIONS
+      value: "False"
   extraEnvFrom:
     - configMapRef:
         name: openwebui-vars

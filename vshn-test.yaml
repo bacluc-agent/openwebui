@@ -8,6 +8,8 @@ openwebui:
   extraEnvVars:
     - name: REDIS_CLUSTER
       value: "false"
+    - name: ENABLE_DB_MIGRATIONS
+      value: "False"
   ingress:
     annotations:
       ingress.cilium.io/request-timeout: "0"
