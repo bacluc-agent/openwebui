@@ -19,6 +19,20 @@ backup:
       keepDaily: 14
   podOptions: {}
 
+configRestart:
+  # Empty means <release-name>.vshn/config-hash.
+  annotationKey: ""
+  registry: docker.io
+  image: alpine/kubectl
+  # renovate: datasource=docker depName=docker.io/alpine/kubectl
+  tag: 1.37.2@sha256:02791a008d526a0b2ca9edc9692d86933b4a164e64d1c012eb46e30fca18d818
+  # The post-upgrade hook pod restarts the open-webui deployment when any of
+  # these resources changed content in the same helm upgrade.
+  watch:
+    - configmap/open-webui
+    - secret/openwebui-pipeline-secrets
+    # Add other configmaps/secrets that should trigger restarts
+
 openwebui:
   enableOpenaiApi: true
   openaiApiKey: ""
