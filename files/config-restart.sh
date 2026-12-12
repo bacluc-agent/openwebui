@@ -12,7 +12,7 @@ resource="deploy/$DEPLOYMENT_NAME"
 if ! kubectl get "$resource" >/dev/null 2>&1; then
   resource="statefulset/$DEPLOYMENT_NAME"
 fi
-previous=$(kubectl get "$resource" -o go-template="{{index .metadata.annotations \"$key\"}}" --ignore-not-found)
+previous=$(kubectl get "$resource" -o go-template="{{if .metadata.annotations}}{{with index .metadata.annotations \"$key\"}}{{.}}{{end}}{{end}}" --ignore-not-found)
 if [ "$current" != "$previous" ] && [ "$previous" != "" ]; then
   kubectl rollout restart "$resource"
 fi
