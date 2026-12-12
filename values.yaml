@@ -20,6 +20,8 @@ backup:
   podOptions: {}
 
 configRestart:
+  # Empty means <release-name>.vshn/config-hash.
+  annotationKey: ""
   registry: docker.io
   image: alpine/kubectl
   # renovate: datasource=docker depName=docker.io/alpine/kubectl
