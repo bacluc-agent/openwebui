@@ -1,5 +1,15 @@
-{{- $deployment := .Values.configRestart.deploymentName | default (printf "%s-openwebui" .Release.Name) -}}
+{{- $deployment := .Values.configRestart.deploymentName | default (default (printf "%s-openwebui" .Release.Name) (include "open-webui.fullname" .Subcharts.openwebui)) -}}
 {{- $annotationKey := .Values.configRestart.annotationKey | default (printf "%s.vshn/config-hash" .Release.Name) -}}
+{{- $configMaps := list -}}
+{{- $secrets := list -}}
+{{- range .Values.configRestart.watch -}}
+{{- $parts := splitList "/" . -}}
+{{- if eq (first $parts) "configmap" -}}
+{{- $configMaps = append $configMaps (last $parts) -}}
+{{- else if eq (first $parts) "secret" -}}
+{{- $secrets = append $secrets (last $parts) -}}
+{{- end -}}
+{{- end -}}
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -10,12 +20,24 @@ kind: Role
 metadata:
   name: config-restart
 rules:
+{{- if $configMaps }}
   - apiGroups: [""]
     resources:
     - configmaps
+    verbs:
+    - get
+    resourceNames:
+      {{- toYaml $configMaps | nindent 6 }}
+{{- end }}
+{{- if $secrets }}
+  - apiGroups: [""]
+    resources:
     - secrets
     verbs:
     - get
+    resourceNames:
+      {{- toYaml $secrets | nindent 6 }}
+{{- end }}
   - apiGroups: ["apps"]
     resources:
     - deployments
@@ -23,6 +45,8 @@ rules:
     verbs:
     - get
     - patch
+    resourceNames:
+      - {{ $deployment | quote }}
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
