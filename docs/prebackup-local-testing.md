@@ -14,7 +14,7 @@ The pod is gated on `.Values.backup.enabled` and wired to the same values the k8
 **Shared-bucket semantic.** `backup.backend.s3.bucket` is the same bucket the
 `Schedule` maps as the restic repository, so the prebackup pod tars the repo bucket
 itself. Every snapshot therefore also contains restic repo-internal files, and the
-repo grows self-referentially with every backup (see section 7). The bucket the
+repo grows self-referentially with every backup (see section 8). The bucket the
 OpenWebUI app writes its uploads to (`openwebui.persistence.s3`) is explicitly out
 of scope of this issue.
 
@@ -150,6 +150,9 @@ g() { kubectl -n garage exec deploy/garage -- /garage "$@"; }
 
 # keep this exact ordering: buckets and keys can only be created after the
 # layout is applied, else garage answers 500 "Layout not ready"
+# on a fresh cluster the first `g status` can fail transiently with
+# "unable to resolve rpc_public_addr … failed to lookup address information:
+# Try again" — CoreDNS has not propagated yet, retry after a few seconds
 g status   # copy the node ID (16 hex chars)
 g layout assign -z dc1 -c 1G <NODE_ID>   # capacity must be at least 1024 bytes, e.g. 1G
 g layout apply --version 1
@@ -177,6 +180,10 @@ helm install k8up k8up/k8up --version 4.10.1 -n k8up-system --create-namespace
 # chart 4.10.1 ships operator v2.16.1, including the PreBackupPod CRD
 ```
 
+The chart's NOTES.txt prints the boilerplate "This Helm chart does not include
+CRDs" — ignore it: chart 4.10.1 does install the 9 k8up CRDs, including
+`prebackuppods.k8up.io`, so do not install CRDs manually.
+
 ## 4. Install chart backup resources without the app
 
 The wrapper chart's own resources (Secret, Schedule, PreBackupPod) are enough — the
@@ -195,7 +202,9 @@ gh release download open-webui-17.0.0 -R open-webui/helm-charts \
   -p 'open-webui-17.0.0.tgz' -D charts/
 ```
 
-`local-test-values.yaml`. The `env: {}` line is required because of a pre-existing
+Create `local-test-values.yaml` — and later `backup-now.yaml`, `restore.yaml`
+and `restore-copy.yaml` — outside the repo, e.g. in `/tmp`, so the repo stays
+clean. The `env: {}` line is required because of a pre-existing
 chart bug outside this issue: `templates/redis.yaml` nil-points on
 `.Values.env.REDIS_ENABLED` when `.Values.env` is unset, making the chart
 unrenderable without `env` values. No chart change here:
@@ -301,6 +310,11 @@ kubectl apply -n k8up-test -f backup-now.yaml
 kubectl -n k8up-test wait --for=condition=completed backup/backup-now --timeout=10m
 ```
 
+The `Backup` CR sets no `promURL`, so the job logs a cosmetic
+`prometheus send failed … connection refused` ERROR — k8up defaults the
+pushgateway to 127.0.0.1 — ignore it, completion is unaffected. This is
+distinct from the schedule-path snapshot-sync ERROR mentioned above.
+
 k8up garbage-collects completed backup Jobs within ~1–2 minutes, so grab the job
 logs promptly — or the pod logs right after completion:
 
@@ -312,11 +326,19 @@ kubectl -n k8up-test logs job/<backup-job> | grep -iE "snapshot|prebackup"
 Pass conditions:
 
 - the `Backup` CR reaches condition `completed`, the backup job reaches `Complete`
-- the log shows a restic `snapshot … saved` line whose stdin path ends in
-  `.tar` (the rclone archive streamed through stdin)
+- the job log shows the prebackup command actually ran:
+  `executing command {"command": "sh, -c, exec rclone archive create --format tar -q s3:$S3_BUCKET"}`
+- restic archives the stdin stream with `--stdin-filename /k8up-test-prebackup.tar`
+  (the rclone tar streamed through stdin) and finishes with
+  `backup finished {"new files": 1, "errors": 0}`
+- the k8up Snapshot CR records it:
+  `kubectl -n k8up-test get snapshots.k8up.io` → PATHS `/k8up-test-prebackup.tar`
 - `kubectl -n k8up-test get prebackuppod` shows `local-prebackup`; while the job
   runs a pod named `local-prebackup` exists and is cleaned up afterwards
   (`kubectl -n k8up-test get pods`)
+
+There is no literal restic `snapshot … saved` line in operator v2.16.1 logs —
+the `backup finished` line plus the Snapshot CR are the pass evidence.
 
 The tar legitimately also contains restic repo files: the pod tars the very bucket
 the restic repository lives in (shared-bucket semantic, see intro), so repo-internal
@@ -440,7 +462,15 @@ docker run --rm --network host --entrypoint rclone rclone/rclone:1.76.1 \
 
 `0 differences found` = pass.
 
-## 7. Known limitations
+## 7. Cleanup
+
+```bash
+kubectl delete namespace k8up-test garage k8up-system
+kill %1   # the port-forward started in section 2
+minikube delete
+```
+
+## 8. Known limitations
 
 - **Shared-bucket semantic.** The pod tars the same bucket that hosts the restic
   repository, so every snapshot includes the repo contents and the repo grows
