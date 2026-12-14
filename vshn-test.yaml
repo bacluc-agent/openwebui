@@ -12,6 +12,9 @@ configRestart:
     - secret/openwebui-pipeline-secrets
     - secret/test-redis-secret-428f61a2
 
+env:
+  VECTOR_DB: pgvector
+
 openwebui:
   extraEnvVars:
     - name: REDIS_CLUSTER
