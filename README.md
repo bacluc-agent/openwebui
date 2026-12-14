@@ -18,3 +18,4 @@
 
 Non-secret and non environment dependent settings can be set here: [env-vars.yaml](templates/env-vars.yaml).
 `APPFLOW_` prefixed variables are added to this secret here: [env-secret.yaml](templates/env-secret.yaml), they are directly available in the container with and without the `APPFLOW_` prefix.
+K8up PreBackupPod backup/restore procedure (local minikube + garage + k8up): [docs/prebackup-local-testing.md](docs/prebackup-local-testing.md)
