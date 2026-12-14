@@ -4,6 +4,14 @@ backup:
     s3:
       endpoint: objects.lpg.cloudscale.ch
       bucket: 8c0270f9060e036e2bf2bb328040f21e
+
+configRestart:
+  registry: dockerhub.vshn.net
+  watch:
+    - configmap/openwebui-vars
+    - secret/openwebui-pipeline-secrets
+    - secret/test-redis-secret-428f61a2
+
 openwebui:
   extraEnvVars:
     - name: REDIS_CLUSTER
