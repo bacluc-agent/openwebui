@@ -18,3 +18,10 @@
 
 Non-secret and non environment dependent settings can be set here: [env-vars.yaml](templates/env-vars.yaml).
 `APPFLOW_` prefixed variables are added to this secret here: [env-secret.yaml](templates/env-secret.yaml), they are directly available in the container with and without the `APPFLOW_` prefix.
+
+## Release
+
+- **Labels**: use `bump:patch`, `bump:minor`, or `bump:major` on a PR to control the next version. Renovate PRs are labeled `renovate,dependency,bump:*` (and `renovate,dependency` for `.github/**` / `scripts/**` changes). Create these labels in the repository settings.
+- **Auto release tag**: when a labeled PR is merged/updated, the `Autorelease` workflow (`.github/workflows/auto-release.yaml`) creates the next `v*` tag via `projectsyn/pr-label-tag-action`. It triggers only the `Publish Helm Chart` and `Build and preview deployment to prod` workflows.
+- **Helm chart publish**: the `Publish Helm Chart` workflow (`.github/workflows/helm-release.yml`) runs on `v*` tags (and `workflow_dispatch`). It derives the chart version from the tag (or `Chart.yaml` on manual runs), packages the chart, and pushes it to `oci://ghcr.io/vshn/openwebui`.
+- **GitHub Release**: the `Release` workflow (`.github/workflows/release.yaml`) runs on `v*` tags from any branch/tag, builds a changelog from PR labels (`.github/changelog-configuration.json`), and creates a GitHub Release (tags containing `-rc` are marked as prereleases).
