@@ -30,6 +30,15 @@ configRestart:
     - secret/openwebui-pipeline-secrets
 
 openwebui:
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/component: openwebui
   enableOpenaiApi: true
   openaiApiKey: ""
   openaiBaseApiUrl: ""
@@ -98,6 +107,11 @@ openwebui:
     initialDelaySeconds: 30
     periodSeconds: 5
     failureThreshold: 20
+
+
+podDisruptionBudget:
+  enabled: false
+  maxUnavailable: 1
 
 redis:
   enabled: false
