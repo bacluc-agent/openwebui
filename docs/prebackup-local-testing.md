@@ -59,7 +59,7 @@ data:
     replication_factor = 1
     rpc_bind_addr = "[::]:3901"
     rpc_public_addr = "garage.garage.svc:3901"
-    rpc_secret = "5dc014aa521b68c6f78cb2a2e4a2a0a4d1e0f7e0d0c9c2a4a1b0f0e4d1c2b3a5"
+    rpc_secret = "<generated rpc secret>"
     [s3_api]
     # rclone (and the chart's PreBackupPod env) default to SigV4 region
     # us-east-1, and garage validates the region, so it must match here
@@ -394,7 +394,9 @@ wait errors with `no matching resources found`, retry ~10s later. The restore jo
 unpacks the restic snapshot into the claim. Copy the recovered
 archive content back to the `restore` bucket with an rclone pod (same S3 config as
 the PreBackupPod, via `RCLONE_CONFIG_S3_*` env; the secret keys are
-`K8UP_ACCESS_KEY`/`K8UP_SECRET_KEY` — no separate FILES_* keys exist anymore).
+`K8UP_ACCESS_KEY`/`K8UP_SECRET_KEY` — the test secret from section 4 simply has
+no FILES_* keys, only the 3 K8UP_* keys; the chart still defines FILES_* keys
+under `openwebui.persistence.s3`, which stays out of scope here).
 Inside the pod use the named `s3:` connection — an on-the-fly `:s3:` backend
 ignores the pod's `RCLONE_CONFIG_S3_*` env and would connect anonymously, failing
 with 403 — the host commands below keep `:s3:` because there the flags supply the
