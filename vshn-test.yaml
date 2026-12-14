@@ -34,6 +34,10 @@ openwebui:
     existingSecretKey: REDIS_URL
     redis:
       enabled: false
+
+preBackup:
+  registry: dockerhub.vshn.net
+
 redis:
   enabled: true
   service:
