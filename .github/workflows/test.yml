@@ -51,5 +51,6 @@ name: Build and deploy to test
 "on":
   push:
     branches:
-    - '**'
+    - 'deploy-*'
+    - 'main'
   workflow_dispatch: {}
