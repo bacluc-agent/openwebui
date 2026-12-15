@@ -3,7 +3,7 @@ backup:
   backend:
     s3:
       endpoint: objects.lpg.cloudscale.ch
-      bucket: 8c0270f9060e036e2bf2bb328040f21e
+      bucket: openwebui-backup-prod
 
 configRestart:
   registry: dockerhub.vshn.net
