@@ -1,0 +1,28 @@
+backup:
+  enabled: true
+  backend:
+    s3:
+      endpoint: objects.lpg.cloudscale.ch
+      bucket: 8c0270f9060e036e2bf2bb328040f21e
+
+configRestart:
+  registry: dockerhub.vshn.net
+  watch:
+    - configmap/openwebui-vars
+    - secret/openwebui-pipeline-secrets
+    - secret/test-redis-secret-428f61a2
+
+openwebui:
+  ingress:
+    annotations:
+      ingress.cilium.io/request-timeout: "0"
+    host: "openwebui.apps.c-managed-talos-lab-rma-0.vshnmanaged.net"
+  persistence:
+    s3:
+      endpointUrl: https://objects.rma.cloudscale.ch
+      bucket: openwebui-files-prod
+  websocket:
+    existingSecret: prod-redis-secret-428f61a2
+
+preBackup:
+  registry: dockerhub.vshn.net

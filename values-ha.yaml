@@ -1,0 +1,18 @@
+env:
+  VECTOR_DB: pgvector
+
+openwebui:
+  extraEnvVars:
+    - name: REDIS_CLUSTER
+      value: "false"
+  replicaCount: 2
+  websocket:
+    enabled: true
+    existingSecretKey: REDIS_URL
+    redis:
+      enabled: false
+
+redis:
+  enabled: true
+  service:
+    replicas: 1

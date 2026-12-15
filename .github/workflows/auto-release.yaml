@@ -22,3 +22,5 @@ jobs:
         with:
           trigger: |
             Publish Helm Chart
+            Build and preview deployment to prod
+            Release

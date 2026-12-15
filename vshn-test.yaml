@@ -12,13 +12,7 @@ configRestart:
     - secret/openwebui-pipeline-secrets
     - secret/test-redis-secret-428f61a2
 
-env:
-  VECTOR_DB: pgvector
-
 openwebui:
-  extraEnvVars:
-    - name: REDIS_CLUSTER
-      value: "false"
   ingress:
     annotations:
       ingress.cilium.io/request-timeout: "0"
@@ -27,18 +21,8 @@ openwebui:
     s3:
       endpointUrl: https://objects.rma.cloudscale.ch
       bucket: openwebui-files-test
-  replicaCount: 2
   websocket:
-    enabled: true
     existingSecret: test-redis-secret-428f61a2
-    existingSecretKey: REDIS_URL
-    redis:
-      enabled: false
 
 preBackup:
   registry: dockerhub.vshn.net
-
-redis:
-  enabled: true
-  service:
-    replicas: 1
