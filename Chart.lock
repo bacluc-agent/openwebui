@@ -1,6 +1,6 @@
 dependencies:
 - name: open-webui
-  repository: oci://ghcr.io/vshn/openwebui/openwebui-upstream-chart
+  repository: oci://ghcr.io/open-webui/helm-charts
   version: 17.0.0
-digest: sha256:45904df850dadafa7f0c5cb5d6420845efb9f03bbf0bdfc003ba845ad476d07e
-generated: "2026-12-14T14:58:02.922449088+01:00"
+digest: sha256:aa8fd54b6e9696c879c33084929cb00b20dbd38d6150054dd9d7e0cb14fcd52c
+generated: "2026-12-15T11:28:50.15564776+01:00"
