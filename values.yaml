@@ -34,6 +34,7 @@ configRestart:
     - configmap/open-webui
     - secret/openwebui-pipeline-secrets
     # Add other configmaps/secrets that should trigger restarts
+env: {}
 openwebui:
   enableOpenaiApi: true
   openaiApiKey: ""
