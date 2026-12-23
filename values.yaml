@@ -51,6 +51,8 @@ openwebui:
       value: "True"
     - name: DEFAULT_USER_ROLE
       value: "user"
+    - name: BYPASS_MODEL_ACCESS_CONTROL
+      value: "True"
   extraEnvFrom:
     - configMapRef:
         name: openwebui-vars
