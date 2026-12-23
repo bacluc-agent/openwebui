@@ -19,6 +19,12 @@
 | APPFLOW_EXTERNAL_RERANKER_API_KEY      | Secret   | API key for the reranker model; exposed as `EXTERNAL_RERANKER_API_KEY`.                                                                                                        |
 | APPFLOW_EXTERNAL_RERANKER_URL          | Variable | URL of the external reranker model; exposed as `EXTERNAL_RERANKER_URL`.                                                                                                        |
 | APPFLOW_ENABLE_WEB_SEARCH_CONFIRMATION | Variable | Set to `True` in the GitHub environments where users must confirm before a web search runs (the "ask before web search" feature); exposed as `ENABLE_WEB_SEARCH_CONFIRMATION`. |
+| APPFLOW_AUDIO_STT_OPENAI_API_KEY       | Secret   | API key for the speech-to-text (STT) audio model; exposed as `AUDIO_STT_OPENAI_API_KEY`.                                                                                       |
+| APPFLOW_AUDIO_STT_OPENAI_API_BASE_URL  | Variable | Base URL of the speech-to-text (STT) audio model; exposed as `AUDIO_STT_OPENAI_API_BASE_URL`.                                                                                  |
+| APPFLOW_AUDIO_TTS_OPENAI_API_KEY       | Secret   | API key for the text-to-speech (TTS) audio model; exposed as `AUDIO_TTS_OPENAI_API_KEY`.                                                                                       |
+| APPFLOW_AUDIO_TTS_OPENAI_API_BASE_URL  | Variable | Base URL of the text-to-speech (TTS) audio model; exposed as `AUDIO_TTS_OPENAI_API_BASE_URL`.                                                                                  |
+| APPFLOW_IMAGES_OPENAI_API_KEY          | Secret   | API key for the image generation model; exposed as `IMAGES_OPENAI_API_KEY` (note the plural `IMAGES_`).                                                                        |
+| APPFLOW_IMAGES_OPENAI_API_BASE_URL     | Variable | Base URL of the image generation model; exposed as `IMAGES_OPENAI_API_BASE_URL`.                                                                                               |
 
 ## Configuration
 
@@ -30,3 +36,5 @@ The base URL of the primary LLM provider is configured in [values.yaml](values.y
 The RAG embedding and reranker connections additionally need their engine and model selected: set the GitHub variables `APPFLOW_EMBEDDING_ENGINE` to `openai` and `APPFLOW_EMBEDDING_MODEL` to the embedding model name (exposed as `EMBEDDING_ENGINE` and `EMBEDDING_MODEL`), and `APPFLOW_RERANKING_ENGINE` to `external` and `APPFLOW_RERANKING_MODEL` to the reranker model name (exposed as `RERANKING_ENGINE` and `RERANKING_MODEL`).
 
 `ENABLE_WEB_SEARCH_CONFIRMATION` (and the other listed settings that Open WebUI treats as [ConfigVars](https://docs.openwebui.com/reference/env-configuration/)) is persisted in the Open WebUI database on first start. Enabling or changing such a setting later via the environment has no effect on its own; change it in the Open WebUI settings or set `RESET_CONFIG_ON_START=True` once.
+
+The audio and image models additionally need their engines enabled/selected: set the GitHub variables `APPFLOW_AUDIO_STT_ENGINE` to `openai` and `APPFLOW_AUDIO_TTS_ENGINE` to `openai` (exposed as `AUDIO_STT_ENGINE` and `AUDIO_TTS_ENGINE`), and `APPFLOW_ENABLE_IMAGE_GENERATION` to `True` and `APPFLOW_IMAGE_GENERATION_ENGINE` to `openai` (exposed as `ENABLE_IMAGE_GENERATION` and `IMAGE_GENERATION_ENGINE`). The image/audio settings are also ConfigVars persisted in the Open WebUI database on first start, so enabling or changing them later may require `RESET_CONFIG_ON_START=True` once.
