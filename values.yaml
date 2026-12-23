@@ -29,6 +29,14 @@ configRestart:
     - configmap/openwebui-vars
     - secret/openwebui-pipeline-secrets
 
+env:
+  OPENAI_API_CONFIGS: |
+    { 
+      "0": {
+        "api_type": "responses"
+      }
+    }
+
 openwebui:
   affinity:
     podAntiAffinity:
@@ -39,13 +47,8 @@ openwebui:
             labelSelector:
               matchLabels:
                 app.kubernetes.io/component: openwebui
-  enableOpenaiApi: true
-  openaiApiKey: ""
-  openaiBaseApiUrl: ""
-  openaiBaseApiUrls:
-    - "https://us-ai.corp.vshn.net/api"
-  openaiApiKeysExistingSecret: openwebui-pipeline-secrets
-  openaiApiKeysExistingSecretKey: OPENAI_API_KEYS
+  enableOpenaiApi: false
+  openaiApiKey:
   extraEnvVars:
     - name: ENABLE_OAUTH_GROUP_CREATION
       value: "True"
