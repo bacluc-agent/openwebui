@@ -12,6 +12,9 @@ configRestart:
     - secret/openwebui-pipeline-secrets
     - secret/test-redis-secret-428f61a2
 
+env:
+  BYPASS_MODEL_ACCESS_CONTROL: true
+
 openwebui:
   ingress:
     annotations:
