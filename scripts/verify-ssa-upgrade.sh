@@ -3,18 +3,19 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-grep -q -- '--force-conflicts' .github/workflows/prod-deploy.yml
-grep -q -- '--force-conflicts' .github/workflows/test.yml
+grep -q 'helm upgrade --install --force-conflicts' .github/workflows/prod-deploy.yml
+grep -q 'helm upgrade --install --force-conflicts' .github/workflows/test.yml
 
+cluster="openwebui-ssa-test-$$"
 tmp=$(mktemp -d)
-trap 'kind delete cluster --name openwebui-ssa-test >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
+trap 'kind delete cluster --name "$cluster" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
 
 cp Chart.yaml Chart.lock values.yaml values-ha.yaml vshn-prod.yaml "$tmp/"
 cp -r templates files "$tmp/"
 
 helm dependency build "$tmp"
 
-kind create cluster --name openwebui-ssa-test --kubeconfig "$tmp/kubeconfig" --wait 120s
+kind create cluster --name "$cluster" --kubeconfig "$tmp/kubeconfig" --wait 120s
 export KUBECONFIG="$tmp/kubeconfig"
 kubectl create ns vshn-nunki-openwebui-prod
 
@@ -37,6 +38,7 @@ if upgrade_err=$(helm upgrade prod "$tmp" "${common[@]}" --set openwebui.ingress
   echo "expected plain helm upgrade to fail with SSA conflict" >&2
   exit 1
 fi
+echo "$upgrade_err"
 grep -Fq 'conflict with "cert-manager-challenges"' <<<"$upgrade_err"
 grep -Fq '.spec.rules' <<<"$upgrade_err"
 
